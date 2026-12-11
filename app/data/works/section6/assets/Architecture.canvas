@@ -1,0 +1,21 @@
+{
+	"nodes":[
+		{"id":"api","type":"text","text":"FastAPI\nAPI + Job Coordinator\n\n- Create job IDs\n- Enqueue work in Redis\n- Expose job status/result APIs\n- Serve frame/GPS metadata","x":-690,"y":-755,"width":290,"height":265,"color":"#009385"},
+		{"id":"redis","type":"text","text":"Redis\nJob Queue + Status","x":140,"y":-654,"width":240,"height":94,"color":"1"},
+		{"id":"poll","type":"text","text":"Client Job Flow\n\nPOST /api/segment → job_id\nGET /api/jobs/{job_id} → status\nGET /api/jobs/{job_id}/result → result URLs / stats\n\nReact polls while job is queued or running","x":-700,"y":-1200,"width":300,"height":180},
+		{"id":"ui","type":"text","text":"React Dashboard\n\n- Browse Sequence\n- Show original + segmentation overlay\n- Display class stats and geo location","x":-1360,"y":-704,"width":250,"height":214,"color":"#00bfff"},
+		{"id":"minio","type":"text","text":"MinIO Object Storage\n\ninputs/{job_id}/image\nresults/{job_id}/mask + metadata\n\nStores both uploaded inputs and generated results","x":-300,"y":-282,"width":270,"height":160,"color":"#ec003e"},
+		{"id":"workers","type":"text","text":"Inference Worker Pool\n\n1. Claim job from Redis\n2. Read input image from MinIO\n3. Run preprocessing + inference\n4. Write mask / stats to MinIO\n5. Update job status in Redis","x":500,"y":-343,"width":300,"height":282},
+		{"id":"model","type":"text","text":"SegFormer Model\nPyTorch / Hugging Face","x":800,"y":-622,"width":250,"height":72,"color":"4"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"ui","fromSide":"right","toNode":"api","toSide":"left","color":"#00bfff","label":"HTTPS: browse / upload"},
+		{"id":"e3","fromNode":"api","fromSide":"right","toNode":"redis","toSide":"left","color":"1","label":"enqueue job + update status"},
+		{"id":"e4","fromNode":"api","fromSide":"right","toNode":"minio","toSide":"left","color":"#ec003e","label":"put uploaded image; read result"},
+		{"id":"e5","fromNode":"redis","fromSide":"right","toNode":"workers","toSide":"left","label":"workers claim jobs; write status"},
+		{"id":"e6","fromNode":"minio","fromSide":"right","toNode":"workers","toSide":"left","label":"read input / write mask + stats"},
+		{"id":"e2","fromNode":"api","fromSide":"top","toNode":"poll","toSide":"bottom","label":"returns job_id; status/result endpoints"},
+		{"id":"e7","fromNode":"workers","fromSide":"right","toNode":"model","toSide":"left","label":"preprocess + inference"},
+		{"id":"e12","fromNode":"minio","fromSide":"left","toNode":"ui","toSide":"bottom","color":"#ec003e","label":"result URLs returned via API"}
+	]
+}
